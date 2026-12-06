@@ -57,8 +57,11 @@ uint64_t Simulation::seed() const
 //------------------------------------------------------------------------------
 std::vector<Engine::Flight> const& Simulation::flights() const
 {
+    // Not before the step that resets the engine: between start() and that
+    // step, m_petri still holds the tokens in flight of the previous run.
     static std::vector<Engine::Flight> const none;
-    return (m_running && (m_petri != nullptr)) ? m_petri->flights() : none;
+    return (m_running && (m_state == State::Simulating) && (m_petri != nullptr))
+        ? m_petri->flights() : none;
 }
 
 //------------------------------------------------------------------------------
