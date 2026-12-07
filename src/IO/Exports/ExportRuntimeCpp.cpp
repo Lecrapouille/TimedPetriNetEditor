@@ -195,6 +195,8 @@ std::string exportToRuntimeCpp(Net const& net, std::string const& filename)
             file << "    arc->kind = ArcKind::Inhibitor;\n";
         else if (a.kind == ArcKind::Reset)
             file << "    arc->kind = ArcKind::Reset;\n";
+        else if (a.kind == ArcKind::Read)
+            file << "    arc->kind = ArcKind::Read;\n";
         if (a.color != AnyColor)
             file << "    arc->color = net.colors.add(" << literal(net.colors.name(a.color)) << ");\n";
     }

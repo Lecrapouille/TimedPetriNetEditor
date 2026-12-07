@@ -8,7 +8,7 @@
 // Graphviz (https://graphviz.org): dot -Tsvg net.dot -o net.svg. Places are
 // circles with their tokens, transitions boxes; the arcs show their weight,
 // their duration (timed nets), their color (runtime) and their kind
-// (inhibitor: a circle head, reset: a double head).
+// (inhibitor: a circle head, reset: a double head, read: a disk head).
 
 #include "IO/Exports/Exports.hpp"
 #include "PetriNet/PetriNet.hpp"
@@ -105,6 +105,8 @@ std::string exportToGraphviz(Net const& net, std::string const& filename)
             file << sep << "arrowhead=odot";
         else if (a.kind == ArcKind::Reset)
             file << sep << "arrowhead=normalnormal, style=dashed";
+        else if (a.kind == ArcKind::Read)
+            file << sep << "arrowhead=dot";
         file << "];\n";
     }
     file << "}\n";

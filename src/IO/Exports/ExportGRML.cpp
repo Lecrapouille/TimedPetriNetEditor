@@ -40,10 +40,10 @@ static std::string xml(std::string const& text)
 //------------------------------------------------------------------------------
 std::string exportToGRML(Net const& net, std::string const& filename)
 {
-    if (features(net) & Feature::Resets)
+    if (features(net) & (Feature::Resets | Feature::Reads))
     {
         return "Failed to export the Petri net to '" + filename +
-               "'. Reason: 'GRML has no reset arcs'\n";
+               "'. Reason: 'GRML has no reset nor read arcs'\n";
     }
     std::ofstream file(filename);
     if (!file)

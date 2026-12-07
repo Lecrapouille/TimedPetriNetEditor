@@ -37,11 +37,11 @@ static void write_float32(std::ofstream& file, T const val)
 //------------------------------------------------------------------------------
 std::string exportToPNEditor(Net const& net, std::string const& filename)
 {
-    // pn-editor knows neither inhibitor nor reset arcs.
-    if (features(net) & (Feature::Inhibitors | Feature::Resets))
+    // pn-editor knows neither inhibitor, reset nor read arcs.
+    if (features(net) & (Feature::Inhibitors | Feature::Resets | Feature::Reads))
     {
         return "Failed to export the Petri net to '" + filename +
-               "'. Reason: 'PN-Editor has no inhibitor nor reset arcs'\n";
+               "'. Reason: 'PN-Editor has no inhibitor, reset nor read arcs'\n";
     }
 
     // .pns file: contains the logical contents of the petri net

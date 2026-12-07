@@ -8,7 +8,8 @@
 // LaTeX (TikZ, library petri): a standalone document drawing the net at the
 // positions of the editor (pdflatex net.tex). Places with their tokens,
 // transitions, arcs with their weight, duration (timed nets) and color;
-// inhibitor arcs end with a circle, reset arcs with a double arrow.
+// inhibitor arcs end with a circle, reset arcs with a double arrow, read arcs
+// with a disk.
 
 #include "IO/Exports/Exports.hpp"
 #include "PetriNet/PetriNet.hpp"
@@ -76,7 +77,8 @@ std::string exportToPetriLaTeX(Net const& net, std::string const& filename)
          << "  every label/.style={font=\\small},\n"
          << "  arc/.style={-{Latex}, thick},\n"
          << "  inhibitor/.style={-{Circle[open]}, thick},\n"
-         << "  reset/.style={-{Latex}{Latex}, thick, dashed}]\n";
+         << "  reset/.style={-{Latex}{Latex}, thick, dashed},\n"
+         << "  read/.style={-{Circle}, thick}]\n";
 
     file << "\n% Places\n";
     for (auto const& p : net.places())
@@ -113,7 +115,8 @@ std::string exportToPetriLaTeX(Net const& net, std::string const& filename)
         if (a.color != AnyColor)
             label += (label.empty() ? "" : ", ") + latex(net.colors.name(a.color));
         char const* style = (a.kind == ArcKind::Inhibitor) ? "inhibitor"
-                          : (a.kind == ArcKind::Reset) ? "reset" : "arc";
+                          : (a.kind == ArcKind::Reset) ? "reset"
+                          : (a.kind == ArcKind::Read) ? "read" : "arc";
         file << "\\draw[" << style << "] (" << a.from.key() << ") -- ";
         if (!label.empty())
             file << "node[midway, above, sloped, font=\\small] {" << label << "} ";

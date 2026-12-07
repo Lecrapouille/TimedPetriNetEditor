@@ -12,7 +12,7 @@
 
 [TimedPetriNetEditor](https://github.com/Lecrapouille/TimedPetriNetEditor) is a C++20 library and a graphical editor and simulator of **Petri nets** and of the nets derived from them:
 
-- 🔵 **Petri nets** and **extended Petri nets** (weights, capacities, inhibitor and reset arcs, priorities, colored tokens), with the analysis of their properties: deadlocks, bounds, liveness, invariants;
+- 🔵 **Petri nets** and **extended Petri nets** (weights, capacities, inhibitor, reset and read arcs, priorities, colored tokens), with the analysis of their properties: deadlocks, bounds, liveness, invariants;
 - ⏱️ **timed Petri nets** and **timed event graphs**, with the **(max,+) algebra**: cycle time, critical circuit (the bottleneck), Gantt chart, dater equations and linear systems;
 - 🔘 **GRAFCET** (IEC 60848) and **GEMMA**, to describe and test the control of a machine with a control panel, and to generate its C++ code (usable for an Arduino);
 - ⚙️ a **runtime** in the spirit of [Symmetri](https://github.com/thorstink/Symmetri): a net drawn in the editor drives your C++ program, each transition calling one of your functions, and the editor follows the program while it runs.
@@ -30,7 +30,7 @@ It is also a set of C++ libraries (the nets, the file formats, the (max,+) algeb
 | Family | Theory | What the editor does | Learn |
 |--------|--------|----------------------|-------|
 | 🔵 Petri nets | places, transitions, tokens, the firing rule; reachability, incidence matrix, invariants | draw with the mouse, fire transitions by hand, find deadlocks (and the path to them), dead transitions, bounds, liveness, P- and T-invariants; `tpne-check` does it in a CI | [3](doc/en/03-Petri-Nets.md), [4](doc/en/04-Analysis.md) |
-| 🧪 Extended Petri nets | weights, capacities, inhibitor and reset arcs, priorities, colors | right click on an arc or a place; the simulation and the analysis follow them | [5](doc/en/05-Extended-Petri-Nets.md) |
+| 🧪 Extended Petri nets | weights, capacities, inhibitor, reset and read arcs, priorities, colors | right click on an arc or a place; the simulation and the analysis follow them | [5](doc/en/05-Extended-Petri-Nets.md) |
 | ⏱️ Timed Petri nets | durations on arcs, delays on transitions | a discrete event simulation, conflicts by priority or at random, a journal of the firings, timeouts | [6](doc/en/06-Timed-Petri-Nets.md) |
 | 🔁 Timed event graphs | dater and counter equations, (max,+) algebra, eigenvalue, Howard's algorithm | the compact drawing, the cycle time and the critical circuit, the Gantt chart of the earliest dates, the (max,+) matrices and equations, export to Julia; factories described as flowshops | [7](doc/en/07-Timed-Event-Graphs.md), [8](doc/en/08-Max-Plus-Algebra.md) |
 | 🔘 GRAFCET, GEMMA | IEC 60848: steps, receptivities, edges, timers, action qualifiers, forcing orders | the GRAFCETs made from a GEMMA (its procedures and links chosen in a window), several graphs running together, a control panel (push buttons, emergency stop, selectors, sensors), the outputs, a timing diagram, C++ code for a micro-controller checked against the editor | [9](doc/en/09-GRAFCET.md), [10](doc/en/10-GEMMA.md) |

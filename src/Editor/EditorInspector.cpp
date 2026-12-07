@@ -566,7 +566,7 @@ static void drawArcsTable(Net& net, Simulation& simulation, bool& modified)
         if (timed)
             ImGui::TableSetupColumn("Duration");
         ImGui::TableHeadersRow();
-        static char const* KINDS[] = { "normal", "inhibitor", "reset" };
+        static char const* KINDS[] = { "normal", "inhibitor", "reset", "read" };
         for (size_t i = 0u; i < net.arcs().size(); ++i)
         {
             Arc& arc = net.arcs()[i];

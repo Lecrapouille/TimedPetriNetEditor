@@ -241,6 +241,8 @@ std::string importFromPNML(Net& net, std::string const& filename)
                 arc->kind = ArcKind::Inhibitor;
             else if (arc->from.isPlace() && (kind_name == "reset"))
                 arc->kind = ArcKind::Reset;
+            else if (arc->from.isPlace() && (kind_name == "read"))
+                arc->kind = ArcKind::Read;
             if (char const* color = child->Attribute("color"))
                 arc->color = net.colors.add(color);
         }

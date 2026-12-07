@@ -120,6 +120,8 @@ std::string exportToSVG(Net const& net, std::string const& filename)
          << "<path d=\"M 0 0 L 10 5 L 0 10 z\" fill=\"#37474f\"/></marker>\n"
          << "    <marker id=\"circle\" viewBox=\"0 0 10 10\" refX=\"10\" refY=\"5\" markerWidth=\"8\" markerHeight=\"8\">"
          << "<circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"white\" stroke=\"#37474f\" stroke-width=\"1.5\"/></marker>\n"
+         << "    <marker id=\"dot\" viewBox=\"0 0 10 10\" refX=\"10\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\">"
+         << "<circle cx=\"5\" cy=\"5\" r=\"5\" fill=\"#37474f\"/></marker>\n"
          << "  </defs>\n"
          << "  <rect x=\"" << number(x0) << "\" y=\"" << number(y0) << "\" width=\"" << number(x1 - x0)
          << "\" height=\"" << number(y1 - y0) << "\" fill=\"white\"/>\n";
@@ -148,6 +150,8 @@ std::string exportToSVG(Net const& net, std::string const& filename)
              << "\" y2=\"" << number(q.y) << "\"";
         if (a.kind == ArcKind::Inhibitor)
             file << " marker-end=\"url(#circle)\"";
+        else if (a.kind == ArcKind::Read)
+            file << " marker-end=\"url(#dot)\"";
         else if (!grafcet)
             file << " marker-end=\"url(#arrow)\"";
         if (a.kind == ArcKind::Reset)

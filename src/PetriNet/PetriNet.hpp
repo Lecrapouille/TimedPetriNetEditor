@@ -61,15 +61,17 @@ enum class TypeOfNet
 };
 
 //------------------------------------------------------------------------------
-//! \brief Kind of an arc. Inhibitor and reset arcs go from a place to a
+//! \brief Kind of an arc. Inhibitor, reset and read arcs go from a place to a
 //! transition:
 //!   - Normal: the transition needs \c weight tokens in the place and takes
 //!     them (from a transition to a place: gives \c weight tokens);
 //!   - Inhibitor: the transition is enabled only while the place holds less
 //!     than \c weight tokens (1: the place is empty); it takes none;
-//!   - Reset: the transition empties the place; it does not need tokens.
+//!   - Reset: the transition empties the place; it does not need tokens;
+//!   - Read (or test arc): the transition needs \c weight tokens in the place
+//!     but takes none: several transitions can read the same tokens.
 //------------------------------------------------------------------------------
-enum class ArcKind { Normal, Inhibitor, Reset };
+enum class ArcKind { Normal, Inhibitor, Reset, Read };
 
 //------------------------------------------------------------------------------
 //! \brief Extensions of the formalism that a net uses, as bits: see
@@ -88,6 +90,8 @@ enum Feature : unsigned
     Capacities = 1u << 3,
     //! \brief Arcs asking for, or giving, a color of tokens (runtime).
     Colors = 1u << 4,
+    //! \brief Read arcs (test arcs).
+    Reads = 1u << 5,
 };
 
 // *****************************************************************************
@@ -361,6 +365,8 @@ public:
             f |= Feature::Inhibitors;
         else if (kind == ArcKind::Reset)
             f |= Feature::Resets;
+        else if (kind == ArcKind::Read)
+            f |= Feature::Reads;
         if (color != AnyColor)
             f |= Feature::Colors;
         return f;
@@ -399,9 +405,10 @@ public:
 
     //! \brief The duration, 0 when there is none.
     float durationOrZero() const { return duration.value_or(0.0f); }
-    //! \brief Normal, inhibitor or reset arc.
+    //! \brief Normal, inhibitor, reset or read arc.
     ArcKind kind = ArcKind::Normal;
-    //! \brief Tokens taken or given (normal arc), threshold (inhibitor arc).
+    //! \brief Tokens taken or given (normal arc), threshold (inhibitor arc),
+    //! tokens needed but not taken (read arc).
     //! At least 1.
     size_t weight = 1u;
     //! \brief From a place: color of the tokens the transition takes (any by

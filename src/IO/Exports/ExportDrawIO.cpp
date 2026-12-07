@@ -8,7 +8,7 @@
 // draw.io / diagrams.net (https://www.drawio.com): an editable drawing of the
 // net at the positions of the editor. Places are circles with their tokens,
 // transitions rectangles; arcs show their weight, their duration and their
-// color, inhibitor arcs end with a circle.
+// color, inhibitor arcs end with a circle, read arcs with a disk.
 
 #include "IO/Exports/Exports.hpp"
 #include "PetriNet/PetriNet.hpp"
@@ -119,7 +119,8 @@ std::string exportToDrawIO(Net const& net, std::string const& filename)
         if (a.color != AnyColor)
             label += (label.empty() ? "" : ", ") + net.colors.name(a.color);
         std::string const head = (a.kind == ArcKind::Inhibitor) ? "endArrow=oval;endFill=0;"
-                               : (a.kind == ArcKind::Reset) ? "endArrow=doubleBlock;dashed=1;" : "endArrow=classic;";
+                               : (a.kind == ArcKind::Reset) ? "endArrow=doubleBlock;dashed=1;"
+                               : (a.kind == ArcKind::Read) ? "endArrow=oval;endFill=1;" : "endArrow=classic;";
         file << "        <mxCell id=\"A" << n++ << "\" value=\"" << xml(label) << "\" style=\"" << head
              << "html=1;rounded=0;\" edge=\"1\" parent=\"1\" source=\"" << a.from.key() << "\" target=\""
              << a.to.key() << "\">\n"

@@ -129,7 +129,8 @@ Properties properties(Net const& net, size_t const max_states = 100000u);
 //! T-invariants (T-semiflows: x >= 0, C.x = 0: firing these transitions
 //! these numbers of times gives back the marking), by the algorithm of
 //! Farkas. Only normal arcs: \c error says when the net has inhibitor or
-//! reset arcs (the invariants of the normal arcs may not hold).
+//! reset arcs (the invariants of the normal arcs may not hold). Read arcs
+//! change no marking: the invariants hold with them.
 //------------------------------------------------------------------------------
 std::vector<std::vector<int64_t>> pInvariants(Net const& net, std::string& error);
 std::vector<std::vector<int64_t>> tInvariants(Net const& net, std::string& error);

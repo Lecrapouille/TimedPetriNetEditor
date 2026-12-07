@@ -44,6 +44,8 @@ std::string to_str(ArcKind const kind)
         return "inhibitor";
     case ArcKind::Reset:
         return "reset";
+    case ArcKind::Read:
+        return "read";
     default:
         return "unknown";
     }
@@ -58,6 +60,7 @@ std::string featuresToStr(unsigned const features)
         { Feature::Resets, "reset arcs" },
         { Feature::Capacities, "place capacities" },
         { Feature::Colors, "colored arcs" },
+        { Feature::Reads, "read arcs" },
     };
     std::string text;
     for (auto const& it: NAMES)
@@ -91,7 +94,7 @@ unsigned allowedFeatures(TypeOfNet const type)
     case TypeOfNet::PetriNet:
     case TypeOfNet::TimedPetriNet:
         return Feature::Weights | Feature::Inhibitors | Feature::Resets |
-               Feature::Capacities | Feature::Colors;
+               Feature::Capacities | Feature::Colors | Feature::Reads;
     case TypeOfNet::GRAFCET:
     default:
         return 0u;

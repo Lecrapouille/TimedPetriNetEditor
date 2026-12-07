@@ -26,6 +26,7 @@ template<typename T> class SparseMatrix;
 //! \brief Pre and Post incidence matrices (places x transitions) of the
 //! normal arcs: Pre(p, t) tokens taken from p, Post(p, t) tokens given to p.
 //! Inhibitor and reset arcs are not linear: they are not in the matrices.
+//! A read arc takes and gives nothing: it is not in them either.
 //--------------------------------------------------------------------------
 void incidenceMatrices(Net const& net, SparseMatrix<double>& pre, SparseMatrix<double>& post);
 

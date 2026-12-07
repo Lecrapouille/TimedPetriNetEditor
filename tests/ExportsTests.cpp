@@ -282,5 +282,36 @@ TEST(TestExports, GRMLRoundTrip)
     // Reset arcs are refused.
     Net extensions;
     ASSERT_STREQ(loadFromFile(extensions, "data/Extensions.json").c_str(), "");
-    ASSERT_THAT(saveToFile(extensions, "/tmp/tpne-extensions.grml"), HasSubstr("no reset arcs"));
+    ASSERT_THAT(saveToFile(extensions, "/tmp/tpne-extensions.grml"), HasSubstr("no reset nor read arcs"));
+}
+
+//------------------------------------------------------------------------------
+//! \brief Read arcs: PNML and JSON keep them, the drawings show a disk, the
+//! formats without read arcs refuse them.
+TEST(TestExports, ReadArcs)
+{
+    Net net = trickyNet();
+    net.findArc(net.places()[1], net.transitions()[1])->kind = ArcKind::Read;
+
+    for (char const* path : { "/tmp/tpne-read.pnml", "/tmp/tpne-read.json" })
+    {
+        ASSERT_STREQ(saveToFile(net, path).c_str(), "") << path;
+        Net back;
+        ASSERT_STREQ(loadFromFile(back, path).c_str(), "") << path;
+        ASSERT_EQ(back.findArc(back.places()[1], back.transitions()[1])->kind, ArcKind::Read) << path;
+        ASSERT_EQ(features(back), features(net)) << path;
+    }
+
+    ASSERT_STREQ(saveToFile(net, "/tmp/tpne-read.dot").c_str(), "");
+    ASSERT_THAT(read("/tmp/tpne-read.dot"), HasSubstr("P1 -> T1 [arrowhead=dot]"));
+    ASSERT_STREQ(saveToFile(net, "/tmp/tpne-read.tex").c_str(), "");
+    ASSERT_THAT(read("/tmp/tpne-read.tex"), HasSubstr("\\draw[read] (P1) -- (T1);"));
+    ASSERT_STREQ(saveToFile(net, "/tmp/tpne-read.svg").c_str(), "");
+    ASSERT_THAT(read("/tmp/tpne-read.svg"), HasSubstr("marker-end=\"url(#dot)\""));
+    ASSERT_STREQ(saveToFile(net, "/tmp/tpne-read.drawio.xml").c_str(), "");
+    ASSERT_THAT(read("/tmp/tpne-read.drawio.xml"), HasSubstr("endArrow=oval;endFill=1;"));
+    ASSERT_STREQ(saveToFile(net, "/tmp/tpne-read.yaml").c_str(), "");
+    ASSERT_THAT(read("/tmp/tpne-read.yaml"), HasSubstr("read arcs"));
+
+    ASSERT_THAT(saveToFile(net, "/tmp/tpne-read.grml"), HasSubstr("no reset nor read arcs"));
 }

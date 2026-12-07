@@ -504,6 +504,7 @@ void incidenceMatrices(Net const& net, SparseMatrix<double>& pre, SparseMatrix<d
     post.clear(); post.reshape(places, transitions);
     for (auto const& a: net.arcs())
     {
+        // Inhibitor and reset arcs are not linear; a read arc takes nothing.
         if (a.kind != ArcKind::Normal)
             continue;
         if (a.from.isPlace())

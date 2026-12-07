@@ -37,9 +37,9 @@ struct ArcPath
     std::vector<ImVec2> points;
     //! \brief Arrow head at the last point.
     bool arrow_end = true;
-    //! \brief Shape of the head: an arrow, a small circle (inhibitor arc) or
-    //! two arrows (reset arc).
-    enum class Head { Arrow, Circle, Double };
+    //! \brief Shape of the head: an arrow, a small circle (inhibitor arc),
+    //! two arrows (reset arc) or a small disk (read arc).
+    enum class Head { Arrow, Circle, Double, Dot };
     Head head = Head::Arrow;
     //! \brief Arrow in the middle of this segment (GRAFCET link going up),
     //! or -1.

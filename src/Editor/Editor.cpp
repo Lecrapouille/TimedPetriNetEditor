@@ -1294,6 +1294,47 @@ bool Editor::stopSimulationFor(char const* what)
 }
 
 //------------------------------------------------------------------------------
+//! \brief Warn about nodes drawn on top of one another: the one below can be
+//! neither seen nor clicked, while the arcs to it look like arcs to the other.
+static void warnStackedNodes(Net const& net, Messages& messages)
+{
+    // Closer than this (in net units), a node hides the other.
+    constexpr float HIDDEN = 10.0f;
+    constexpr size_t MAX_REPORTED = 5;
+
+    std::vector<Node const*> nodes;
+    if (!net.layout().compact) // Compact layout: the places are not drawn.
+    {
+        for (auto const& place : net.places())
+            nodes.push_back(&place);
+    }
+    for (auto const& trans : net.transitions())
+        nodes.push_back(&trans);
+
+    std::string pairs;
+    size_t count = 0;
+    for (size_t i = 0; i < nodes.size(); ++i)
+    {
+        Point const& a = net.position(*nodes[i]);
+        for (size_t j = i + 1; j < nodes.size(); ++j)
+        {
+            Point const& b = net.position(*nodes[j]);
+            if ((std::fabs(a.x - b.x) >= HIDDEN) || (std::fabs(a.y - b.y) >= HIDDEN))
+                continue;
+            if (++count <= MAX_REPORTED)
+                pairs += (pairs.empty() ? "" : ", ") + nodes[i]->caption + " / " + nodes[j]->caption;
+        }
+    }
+    if (count == 0)
+        return;
+    if (count > MAX_REPORTED)
+        pairs += ", ...";
+    messages.setWarning("Net '" + net.name + "': " + std::to_string(count) +
+        " pair(s) of nodes at the same place, one hides the other (" + pairs +
+        "): move them apart to see the arcs of each");
+}
+
+//------------------------------------------------------------------------------
 void Editor::loadNetFile()
 {
     if (stopSimulationFor("open a file"))
@@ -1378,6 +1419,8 @@ void Editor::loadDocumentFromFile(std::string const& filepath)
 
         m_messages.setInfo("Loaded '" + filepath + "' with " +
             std::to_string(nets.size()) + " net(s)");
+        for (auto const& entry : doc.nets())
+            warnStackedNodes(entry->net, m_messages);
         return;
     }
 
@@ -1416,6 +1459,7 @@ void Editor::loadDocumentFromFile(std::string const& filepath)
     m_busy_frames = BUSY_FRAMES;
 
     m_messages.setInfo("Loaded '" + filepath + "'");
+    warnStackedNodes(entry.net, m_messages);
 }
 
 //------------------------------------------------------------------------------

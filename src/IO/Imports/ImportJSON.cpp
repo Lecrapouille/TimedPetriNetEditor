@@ -319,7 +319,7 @@ static std::string parseNetFromJSON(Net& net, nlohmann::json const& jnet)
             return error.str();
         }
 
-        // Weight and kind (inhibitor or reset arcs go from a place).
+        // Weight and kind (inhibitor, reset or read arcs go from a place).
         Arc& arc = *net.findArc(*from, *to);
         arc.weight = a.value("weight", size_t(1u));
         std::string const kind = a.value("kind", std::string("normal"));
@@ -327,6 +327,8 @@ static std::string parseNetFromJSON(Net& net, nlohmann::json const& jnet)
             arc.kind = ArcKind::Inhibitor;
         else if (kind == "reset")
             arc.kind = ArcKind::Reset;
+        else if (kind == "read")
+            arc.kind = ArcKind::Read;
         else if (kind != "normal")
         {
             error << "Arc " << from->key << " -> " << to->key << " has unknown kind '" << kind << "'";

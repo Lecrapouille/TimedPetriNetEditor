@@ -368,6 +368,8 @@ ArcPath arcPath(Net const& net, Arc const& arc)
             path.head = ArcPath::Head::Circle;
         else if (arc.kind == ArcKind::Reset)
             path.head = ArcPath::Head::Double;
+        else if (arc.kind == ArcKind::Read)
+            path.head = ArcPath::Head::Dot;
     }
     return path;
 }
@@ -424,6 +426,16 @@ static void drawPath(ImDrawList* draw_list, ArcPath const& path, ImVec2 const& o
         points.back() = tip - dir * (2.0f * r);
         draw_list->AddPolyline(points.data(), int(points.size()), color, ImDrawFlags_None, thickness);
         draw_list->AddCircle(tip - dir * r, r, color, 16, thickness);
+    }
+    else if (path.arrow_end && (path.head == ArcPath::Head::Dot))
+    {
+        // Read arc: no arrow (nothing flows), a small disk touching the node.
+        ImVec2 const tip = points.back();
+        ImVec2 const dir = unit(tip - points[points.size() - 2u]);
+        float const r = ARROW_WIDTH * zoom * 0.3f;
+        points.back() = tip - dir * r;
+        draw_list->AddPolyline(points.data(), int(points.size()), color, ImDrawFlags_None, thickness);
+        draw_list->AddCircleFilled(tip - dir * r, r, color, 16);
     }
     else if (path.arrow_end)
     {

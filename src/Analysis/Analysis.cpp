@@ -135,8 +135,9 @@ static std::string notMonotonic(Net const& net)
 }
 
 //------------------------------------------------------------------------------
-//! \brief The firing rule with OMEGA (only normal arcs, no capacity): OMEGA
-//! minus or plus some tokens stays OMEGA.
+//! \brief The firing rule with OMEGA (normal and read arcs, no capacity):
+//! OMEGA minus or plus some tokens stays OMEGA. A read arc needs its tokens
+//! but does not take them: the rule stays monotonic.
 //------------------------------------------------------------------------------
 static bool coverEnabled(Net const& net, Marking const& m, size_t const t)
 {
@@ -154,7 +155,7 @@ static Marking coverFire(Net const& net, Marking const& m, size_t const t)
     Transition const& transition = net.transitions()[t];
     for (auto const& a: net.arcsIn(transition))
     {
-        if (next[a.from.id] != OMEGA)
+        if ((a.kind != ArcKind::Read) && (next[a.from.id] != OMEGA))
             next[a.from.id] -= a.weight;
     }
     for (auto const& a: net.arcsOut(transition))
@@ -447,7 +448,8 @@ Properties properties(Net const& net, size_t const max_states)
 
 //------------------------------------------------------------------------------
 //! \brief Incidence matrix C (places x transitions): tokens given minus
-//! tokens taken by each firing. Only normal arcs.
+//! tokens taken by each firing. Only normal arcs: a read arc takes and gives
+//! nothing (0 in C), inhibitor and reset arcs are not linear.
 //------------------------------------------------------------------------------
 static std::vector<std::vector<int64_t>> incidence(Net const& net, std::string& error)
 {
@@ -456,6 +458,8 @@ static std::vector<std::vector<int64_t>> incidence(Net const& net, std::string& 
                                         std::vector<int64_t>(net.transitions().size(), 0));
     for (auto const& a: net.arcs())
     {
+        if (a.kind == ArcKind::Read)
+            continue;
         if (a.kind != ArcKind::Normal)
         {
             error = "Only the normal arcs are considered: the invariants may not "

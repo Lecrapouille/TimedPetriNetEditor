@@ -5,7 +5,7 @@
 
 **Ce que vous apprendrez**
 
-- six extensions des réseaux de Petri du [chapitre 3](03-Petri-Nets.md) : **poids**, **capacités**, **arcs inhibiteurs**, **arcs de remise à zéro**, **priorités** et **jetons colorés** ;
+- sept extensions des réseaux de Petri du [chapitre 3](03-Petri-Nets.md) : **poids**, **capacités**, **arcs inhibiteurs**, **arcs de remise à zéro**, **arcs de lecture**, **priorités** et **jetons colorés** ;
 - pour chacune : l’intuition, la modification de la règle de tir, un petit exemple, comment la dessiner dans l’éditeur et comment elle est enregistrée ;
 - ce que coûte chaque extension : les analyses du [chapitre 4](04-Analysis.md) qui cessent de fonctionner, et pourquoi ;
 - quels types de réseaux acceptent quelle extension.
@@ -26,6 +26,7 @@ Les extensions raccourcissent et enrichissent les modèles. Le prix : plus un mo
 | Capacité | place | jamais plus de `k` jetons | [Capacity](../../examples/Extended-Petri-Nets/Capacity/README.md) |
 | Arc inhibiteur | arc depuis une place | tire seulement tant que la place a moins de `w` jetons | [Inhibitor](../../examples/Extended-Petri-Nets/Inhibitor/README.md) |
 | Arc de remise à zéro | arc depuis une place | vide la place quand la transition tire | [Reset](../../examples/Extended-Petri-Nets/Reset/README.md) |
+| Arc de lecture | arc depuis une place | a besoin de `w` jetons mais ne les prend pas | [§ 4b](#4b-arcs-de-lecture) |
 | Priorité | transition | la plus haute priorité gagne un conflit | [Priorities](../../examples/Extended-Petri-Nets/Priorities/README.md) |
 | Couleur | arc | prend ou donne des jetons d’une couleur donnée | [Colors](../../examples/Extended-Petri-Nets/Colors/README.md) |
 
@@ -135,6 +136,24 @@ Note: Only the normal arcs are considered: the invariants may not hold with inhi
 
 **Dans l’éditeur.** Clic droit sur un arc depuis une place > *Kind* > *reset*. JSON : `"kind": "reset"`.
 
+## 4b. Arcs de lecture
+
+**Intuition.** Regarder une valeur sans la prendre : plusieurs threads lisent la dernière consigne, un capteur, un drapeau. Avec un arc normal, le lecteur prendrait le jeton et devrait le rendre (une boucle `p → t → p`), et deux lecteurs se le disputeraient. Un **arc de lecture** (ou *arc de test*) se dessine avec un petit disque côté transition, sans flèche : rien ne circule.
+
+**Règle.** Un arc de lecture de poids `w` de `p` vers `t` exige que `p` ait au moins `w` jetons, comme un arc normal ; quand `t` tire, `p` garde ses jetons. Plusieurs transitions peuvent lire les mêmes jetons.
+
+**Exemple.** `Value` a 1 jeton, lu par `Reader0` et `Reader1` qui mettent un jeton dans `Done0` et `Done1` :
+
+```text
+M0 = (1, 0, 0)  enabled: Reader0 Reader1
+fire Reader0 -> (1, 1, 0)  enabled: Reader0 Reader1
+fire Reader1 -> (1, 1, 1)  enabled: Reader0 Reader1
+```
+
+**Ce que ça coûte.** Peu : lire ne change aucun marquage, la règle de tir reste **monotone**. Karp-Miller s’applique, et un arc de lecture compte pour 0 dans la matrice d’incidence `C` : les invariants restent vrais, sans avertissement. Mais un réseau avec des arcs de lecture n’est pas un graphe d’événements : l’algèbre (max,+) ne s’applique pas. Le motif « dernière valeur » d’un modèle temporisé (un écrivain remplace la valeur, un lecteur l’échantillonne) combine un arc de remise à zéro et un arc normal pour l’écrivain, et un arc de lecture pour le lecteur : le lecteur n’attend jamais, et le retard qu’il ajoute est d’au plus une de ses périodes.
+
+**Dans l’éditeur.** Clic droit sur un arc depuis une place > *Kind* > *read*. JSON : `"kind": "read"` (et `"weight"` pour `w`). GRML et PN-Editor n’ont pas d’arcs de lecture : leur export les refuse.
+
 ## 5. Priorités
 
 **Intuition.** Une ambulance et une voiture attendent le même passage : l’ambulance passe en premier. Une **priorité** sur une transition tranche les conflits où elle se trouve.
@@ -241,6 +260,7 @@ Aux dates 2, 4, 5 et 7 le tampon est plein : la capacité bloque le producteur. 
 | Capacités | oui | refusé | la capacité n’est pas dans `C` | comme réseaux ordinaires (places complémentaires) |
 | Arcs inhibiteurs | oui | refusé | arcs normaux seulement, avertissement | Turing-complet : indécidable en général |
 | Arcs de remise à zéro | oui | refusé | arcs normaux seulement, avertissement | atteignabilité et bornitude indécidables |
+| Arcs de lecture | oui | oui | oui (0 dans `C`) | comme réseaux ordinaires (une boucle `p → t → p`) |
 | Priorités | ignorées (toutes transitions autorisées) | ignorées | ignorées | — |
 | Couleurs | ignorées (n’importe quelle couleur) | ignorées | ignorées | — |
 
@@ -248,12 +268,12 @@ Karp-Miller exige une règle **monotone** : si une transition est autorisée dan
 
 ## 9. Quels réseaux acceptent quelle extension
 
-| Type de réseau | Poids | Capacités | Inhibiteur | Reset | Couleurs | Priorités |
-|----------------|:---:|:---:|:---:|:---:|:---:|:---:|
-| Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ (runtime) |
-| Timed Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Timed event graph | ❌ | ❌ | ❌ | ❌ | ❌ | — |
-| GRAFCET | ❌ | ❌ (1 par nature) | ❌ | ❌ | ❌ | — |
+| Type de réseau | Poids | Capacités | Inhibiteur | Reset | Lecture | Couleurs | Priorités |
+|----------------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ (runtime) |
+| Timed Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Timed event graph | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
+| GRAFCET | ❌ | ❌ (1 par nature) | ❌ | ❌ | ❌ | ❌ | — |
 
 Un graphe d’événements doit n’avoir que des arcs ordinaires, pour que ses dates obéissent aux équations (max,+) du [chapitre 8](08-Max-Plus-Algebra.md) ; un GRAFCET suit les règles de l’IEC 60848 ([chapitre 9](09-GRAFCET.md)). Changer le type d’un réseau qui utilise une extension refusée (*Edit > Type of net*) échoue avec un message la nommant (par exemple « A GRAFCET cannot have inhibitor arcs ») et marque les arcs en cause. Les menus des arcs n’affichent que les extensions que le type accepte.
 
@@ -274,6 +294,7 @@ Un graphe d’événements doit n’avoir que des arcs ordinaires, pour que ses 
 
 - **Un arc inhibiteur de poids 2** ne teste pas le vide : il autorise jusqu’à 1 jeton. Vérifiez le poids.
 - **Un arc de remise à zéro n’autorise pas** : la transition a besoin de ses autres places d’entrée ; un arc de remise à zéro seul sur une place vide convient.
+- **Un arc de lecture ne rend pas la valeur plus fraîche** : le lecteur retire sur le même jeton tant que l’écrivain ne l’a pas remplacé.
 - **Couleurs dans l’éditeur** : si la simulation ne choisit pas la branche attendue, rappelez-vous qu’elle ignore les couleurs ; exécutez le réseau avec le runtime.
 - **Priorités dans un réseau de Petri simulé à la main** : elles n’ont aucun effet, vous choisissez.
 - **Préférez les places complémentaires aux capacités** quand vous avez besoin de l’analyse complète d’un réseau qui semble non borné.

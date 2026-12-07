@@ -27,7 +27,8 @@ static bool enabled(Net const& net, Transition const& transition, Tokens const& 
     for (auto const& a: net.arcsIn(transition))
     {
         size_t const n = tokens(a.from.id, a.color);
-        if ((a.kind == ArcKind::Normal) && (n < a.weight))
+        // A read arc needs the tokens as a normal arc, but leaves them.
+        if (((a.kind == ArcKind::Normal) || (a.kind == ArcKind::Read)) && (n < a.weight))
             return false;
         if ((a.kind == ArcKind::Inhibitor) && (n >= a.weight))
             return false;

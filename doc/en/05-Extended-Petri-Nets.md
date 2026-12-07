@@ -5,7 +5,7 @@
 
 **What you will learn**
 
-- six extensions of the Petri nets of [chapter 3](03-Petri-Nets.md): **weights**, **capacities**, **inhibitor arcs**, **reset arcs**, **priorities** and **colored tokens**;
+- seven extensions of the Petri nets of [chapter 3](03-Petri-Nets.md): **weights**, **capacities**, **inhibitor arcs**, **reset arcs**, **read arcs**, **priorities** and **colored tokens**;
 - for each one: the intuition, the change of the firing rule, a small example, how to draw it in the editor and how it is saved;
 - what each extension costs: the analyses of [chapter 4](04-Analysis.md) that stop working, and why;
 - which types of nets accept which extension.
@@ -26,6 +26,7 @@ Extensions make models shorter and more expressive. The price: the more a model 
 | Capacity | place | never more than `k` tokens | [Capacity](../../examples/Extended-Petri-Nets/Capacity/README.md) |
 | Inhibitor arc | arc from a place | fires only while the place has fewer than `w` tokens | [Inhibitor](../../examples/Extended-Petri-Nets/Inhibitor/README.md) |
 | Reset arc | arc from a place | empties the place when the transition fires | [Reset](../../examples/Extended-Petri-Nets/Reset/README.md) |
+| Read arc | arc from a place | needs `w` tokens but does not take them | [§ 4b](#4b-read-arcs) |
 | Priority | transition | the highest priority wins a conflict | [Priorities](../../examples/Extended-Petri-Nets/Priorities/README.md) |
 | Color | arc | takes or gives tokens of a given color | [Colors](../../examples/Extended-Petri-Nets/Colors/README.md) |
 
@@ -135,6 +136,24 @@ Note: Only the normal arcs are considered: the invariants may not hold with inhi
 
 **In the editor.** Right click on an arc from a place > *Kind* > *reset*. JSON: `"kind": "reset"`.
 
+## 4b. Read arcs
+
+**Intuition.** Look at a value without taking it: several threads read the latest setpoint, a sensor, a flag. With a normal arc, the reader would take the token and would have to give it back (a loop `p → t → p`), and two readers would compete for it. A **read arc** (or *test arc*) is drawn with a small disk at the transition, without arrow: nothing flows.
+
+**Rule.** A read arc of weight `w` from `p` to `t` needs `p` to hold at least `w` tokens, as a normal arc; when `t` fires, `p` keeps its tokens. Several transitions can read the same tokens.
+
+**Example.** `Value` holds 1 token, read by `Reader0` and `Reader1` which put a token in `Done0` and `Done1`:
+
+```text
+M0 = (1, 0, 0)  enabled: Reader0 Reader1
+fire Reader0 -> (1, 1, 0)  enabled: Reader0 Reader1
+fire Reader1 -> (1, 1, 1)  enabled: Reader0 Reader1
+```
+
+**What it costs.** Little: reading changes no marking, so the firing rule stays **monotonic**. Karp-Miller applies, and a read arc counts for 0 in the incidence matrix `C`: the invariants hold, without warning. But a net with read arcs is not an event graph: the (max,+) algebra does not apply. The latest value pattern of a timed model (a writer replaces the value, a reader samples it) combines a reset arc and a normal arc for the writer, and a read arc for the reader: the reader never waits, and the delay it adds is at most one of its periods.
+
+**In the editor.** Right click on an arc from a place > *Kind* > *read*. JSON: `"kind": "read"` (and `"weight"` for `w`). GRML and PN-Editor have no read arcs: their export refuses them.
+
 ## 5. Priorities
 
 **Intuition.** An ambulance and a car wait for the same crossing: the ambulance passes first. A **priority** on a transition solves the conflicts it is in.
@@ -241,6 +260,7 @@ At dates 2, 4, 5 and 7 the buffer is full: the capacity blocks the producer. Fro
 | Capacities | yes | refused | the capacity is not in `C` | as ordinary nets (complementary places) |
 | Inhibitor arcs | yes | refused | normal arcs only, warning | Turing complete: undecidable in general |
 | Reset arcs | yes | refused | normal arcs only, warning | reachability and boundedness undecidable |
+| Read arcs | yes | yes | yes (0 in `C`) | as ordinary nets (a loop `p → t → p`) |
 | Priorities | ignored (all enabled transitions) | ignored | ignored | — |
 | Colors | ignored (any color) | ignored | ignored | — |
 
@@ -248,12 +268,12 @@ Karp-Miller needs a **monotonic** rule: if a transition is enabled in `M`, it mu
 
 ## 9. Which nets accept which extension
 
-| Type of net | Weights | Capacities | Inhibitor | Reset | Colors | Priorities |
-|-------------|:---:|:---:|:---:|:---:|:---:|:---:|
-| Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ (runtime) |
-| Timed Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Timed event graph | ❌ | ❌ | ❌ | ❌ | ❌ | — |
-| GRAFCET | ❌ | ❌ (1 by nature) | ❌ | ❌ | ❌ | — |
+| Type of net | Weights | Capacities | Inhibitor | Reset | Read | Colors | Priorities |
+|-------------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ (runtime) |
+| Timed Petri net | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Timed event graph | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
+| GRAFCET | ❌ | ❌ (1 by nature) | ❌ | ❌ | ❌ | ❌ | — |
 
 An event graph must have ordinary arcs only, so that its dates follow the (max,+) equations of [chapter 8](08-Max-Plus-Algebra.md); a GRAFCET follows the rules of IEC 60848 ([chapter 9](09-GRAFCET.md)). Changing the type of a net that uses a refused extension (*Edit > Type of net*) fails with a message naming it (for example "A GRAFCET cannot have inhibitor arcs") and marks the offending arcs. The menus of the arcs only show the extensions the type accepts.
 
@@ -274,6 +294,7 @@ An event graph must have ordinary arcs only, so that its dates follow the (max,+
 
 - **An inhibitor arc of weight 2** does not test emptiness: it allows up to 1 token. Check the weight.
 - **A reset arc does not enable**: the transition needs its other input places; a reset arc alone on an empty place is fine.
+- **A read arc does not make the value fresher**: the reader fires again on the same token until the writer replaces it.
 - **Colors in the editor**: if the simulation does not choose the branch you expect, remember that it ignores colors; run the net with the runtime.
 - **Priorities in a Petri net simulated by hand**: they have no effect, you choose.
 - **Prefer complementary places to capacities** when you need the full analysis of an unbounded-looking net.

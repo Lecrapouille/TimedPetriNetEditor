@@ -635,6 +635,11 @@ void PetriView::clicked(Net& net, Simulation& simulation)
             clearSelection();
             clearArcSelection();
         }
+        else if (Node* under = getNode(at))
+        {
+            // The grid would put the new node on top of this one: select it.
+            selectNode(under, false);
+        }
         else if (net.layout().compact)
         {
             m_editor.addTransition(at.x, at.y);
@@ -662,7 +667,9 @@ void PetriView::clicked(Net& net, Simulation& simulation)
         {
             clearSelection();
             clearArcSelection();
-            m_editor.addTransition(at.x, at.y);
+            // Not on top of a node that the grid snaps to the same point.
+            if (getNode(at) == nullptr)
+                m_editor.addTransition(at.x, at.y);
         }
     }
 }
@@ -676,6 +683,14 @@ void PetriView::finishArc(Net& net)
         return;
 
     ImVec2 const at(grid.snapValue(m_mouse.position.x), grid.snapValue(m_mouse.position.y));
+    if (to == nullptr)
+    {
+        // Released just outside the hit box of a node: the grid snaps the
+        // new node onto it, hidden under it. Link to that node instead.
+        to = getNode(at);
+        if (to == from)
+            return;
+    }
     if (net.layout().compact)
     {
         // Arcs link transitions; addArc() inserts the hidden place.
@@ -1655,7 +1670,7 @@ void PetriView::drawContextMenus(Net& net)
             if (hasWeight(net))
             {
                 // The weight right here: tokens taken or given, the threshold of
-                // an inhibitor arc.
+                // an inhibitor arc, the tokens a read arc needs.
                 int weight = int(arc->weight);
                 ImGui::BeginDisabled(running || (arc->kind == ArcKind::Reset));
                 ImGui::SetNextItemWidth(110.0f);
@@ -1663,12 +1678,12 @@ void PetriView::drawContextMenus(Net& net)
                     m_editor.setArc(*arc, arc->kind, size_t(weight));
                 ImGui::EndDisabled();
             }
-            // Inhibitor and reset arcs go from a place to a transition.
+            // Inhibitor, reset and read arcs go from a place to a transition.
             if ((arc->from.type == Node::Type::Place) &&
-                allows(net.type(), Feature::Inhibitors | Feature::Resets) &&
+                allows(net.type(), Feature::Inhibitors | Feature::Resets | Feature::Reads) &&
                 ImGui::BeginMenu("Kind", !running))
             {
-                for (ArcKind const kind : { ArcKind::Normal, ArcKind::Inhibitor, ArcKind::Reset })
+                for (ArcKind const kind : { ArcKind::Normal, ArcKind::Inhibitor, ArcKind::Reset, ArcKind::Read })
                 {
                     std::string const label = to_str(kind);
                     if (ImGui::MenuItem(label.c_str(), nullptr, arc->kind == kind) && (arc->kind != kind))

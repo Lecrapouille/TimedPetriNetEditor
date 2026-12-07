@@ -190,6 +190,42 @@ TEST(TestAnalysis, Extensions)
 }
 
 //------------------------------------------------------------------------------
+//! \brief Read arcs: a token going round P0 -> T0 -> P1 -> T1 -> P0, T0 reads
+//! P2. Reading changes no marking: Karp-Miller and the invariants apply.
+TEST(TestAnalysis, ReadArcs)
+{
+    Net net(TypeOfNet::PetriNet);
+    build(net, { 1u, 0u, 1u }, 2u, { "P0>T0", "T0>P1", "P1>T1", "T1>P0", "P2>T0" });
+    net.findArc(net.places()[2], net.transitions()[0])->kind = ArcKind::Read;
+
+    Properties const prop = properties(net);
+    ASSERT_TRUE(prop.complete);
+    ASSERT_EQ(prop.states, 2u);
+    ASSERT_FALSE(prop.deadlock);
+    ASSERT_TRUE(prop.live);
+    ASSERT_EQ(prop.bounds, std::vector<size_t>({ 1u, 1u, 1u }));
+
+    CoverabilityGraph const cover = coverabilityGraph(net);
+    ASSERT_STREQ(cover.error.c_str(), "");
+    ASSERT_TRUE(cover.complete);
+    ASSERT_EQ(cover.states.size(), 2u);
+
+    // P0 + P1 and P2 (read only) are constant.
+    std::string error;
+    auto const p = pInvariants(net, error);
+    ASSERT_STREQ(error.c_str(), "");
+    ASSERT_EQ(p.size(), 2u);
+    ASSERT_NE(std::find(p.begin(), p.end(), std::vector<int64_t>({ 1, 1, 0 })), p.end());
+    ASSERT_NE(std::find(p.begin(), p.end(), std::vector<int64_t>({ 0, 0, 1 })), p.end());
+    ASSERT_EQ(tInvariants(net, error), std::vector<std::vector<int64_t>>({ { 1, 1 } }));
+    ASSERT_STREQ(error.c_str(), "");
+
+    // Without its token, T0 can no longer fire.
+    net.places()[2].tokens = 0u;
+    ASSERT_TRUE(properties(net).deadlock);
+}
+
+//------------------------------------------------------------------------------
 //! \brief Not live but without deadlock: T0 fires once to the cycle of T1
 //! and T2, then never again.
 TEST(TestAnalysis, NotLiveWithoutDeadlock)
