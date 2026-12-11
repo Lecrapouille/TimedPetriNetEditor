@@ -324,3 +324,24 @@ TEST(TestAnalysis, ColoredMarkingEquality)
     ASSERT_TRUE(a == b);
     ASSERT_EQ(a.key(), b.key());
 }
+
+//------------------------------------------------------------------------------
+TEST(TestAnalysis, TokenFreeCircuit)
+{
+    // Machine M: T0 start -> P0 busy -> T1 end -> P1 free -> T0.
+    Net net(TypeOfNet::TimedPetriNet);
+    net.addPlace(0u, "busy", 0u);
+    net.addPlace(1u, "free", 0u);
+    net.addTransition(0u, "start");
+    net.addTransition(1u, "end");
+    net.addArc(*net.findTransition(0u), *net.findPlace(0u));
+    net.addArc(*net.findPlace(0u), *net.findTransition(1u));
+    net.addArc(*net.findTransition(1u), *net.findPlace(1u));
+    net.addArc(*net.findPlace(1u), *net.findTransition(0u));
+
+    std::vector<size_t> circuit = findTokenFreeCircuit(net);
+    ASSERT_EQ(circuit.size(), 2u);
+
+    net.findPlace(1u)->tokens = 1u; // the machine is free at start
+    ASSERT_TRUE(findTokenFreeCircuit(net).empty());
+}

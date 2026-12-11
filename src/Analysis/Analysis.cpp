@@ -803,4 +803,55 @@ std::string report(Net const& net, size_t const max_states)
     return ss.str();
 }
 
+//------------------------------------------------------------------------------
+std::vector<size_t> findTokenFreeCircuit(Net const& net)
+{
+    // Graph of the transitions joined by the places without token: an edge
+    // from the transition that fills such a place to the one that reads it.
+    size_t const count = net.transitions().size();
+    std::vector<std::vector<size_t>> next(count);
+    for (Transition const& to: net.transitions())
+    {
+        for (Arc const& in: net.arcsIn(to))
+        {
+            if ((in.kind != ArcKind::Normal) || (net.places()[in.from.id].tokens != 0u))
+                continue;
+            for (Arc const& producer: net.arcsIn(net.places()[in.from.id]))
+                next[producer.from.id].push_back(to.id);
+        }
+    }
+
+    // Depth first search: a back edge closes a circuit.
+    enum class Visit { New, OnPath, Done };
+    std::vector<Visit> visited(count, Visit::New);
+    std::vector<size_t> path;
+    std::vector<size_t> circuit;
+
+    auto visit = [&](auto&& self, size_t t) -> bool
+    {
+        visited[t] = Visit::OnPath;
+        path.push_back(t);
+        for (size_t u: next[t])
+        {
+            if (visited[u] == Visit::OnPath)
+            {
+                circuit.assign(std::find(path.begin(), path.end(), u), path.end());
+                return true;
+            }
+            if ((visited[u] == Visit::New) && self(self, u))
+                return true;
+        }
+        path.pop_back();
+        visited[t] = Visit::Done;
+        return false;
+    };
+
+    for (size_t t = 0u; t < count; ++t)
+    {
+        if ((visited[t] == Visit::New) && visit(visit, t))
+            break;
+    }
+    return circuit;
+}
+
 } // namespace tpne

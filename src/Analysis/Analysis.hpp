@@ -153,6 +153,16 @@ std::string toDot(Net const& net, std::vector<Marking> const& states,
                   std::vector<ColoredMarking> const& colored = {});
 
 //------------------------------------------------------------------------------
+//! \brief Find a circuit whose places hold no token. In an event graph such a
+//! circuit never fires: the net blocks (an event graph is live if and only if
+//! each of its circuits holds a token). In any net it is a circuit that cannot
+//! start by itself. Exact and fast: no marking is visited.
+//! \return ids of the transitions of the circuit, in order; empty if every
+//! circuit holds a token.
+//------------------------------------------------------------------------------
+std::vector<size_t> findTokenFreeCircuit(Net const& net);
+
+//------------------------------------------------------------------------------
 //! \brief Report of all the analyses in text (tpne-check, the editor).
 //------------------------------------------------------------------------------
 std::string report(Net const& net, size_t const max_states = 100000u);
